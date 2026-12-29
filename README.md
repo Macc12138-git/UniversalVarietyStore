@@ -17,7 +17,8 @@ UniversalVarietyStore/
 │   ├── STATUS.md       # 当前进度快照（断点续传）
 │   ├── TASKS.md        # M0~M4 里程碑任务看板
 │   ├── DECISIONS.md    # 重要设计/技术决策记录
-│   └── SESSION_LOG.md  # 简短会话日志
+│   ├── SESSION_LOG.md  # 简短会话日志
+│   └── work_orders/    # 主控 AI 下发给 Codex CLI 的任务派单
 ├── docs/               # 策划与技术文档
 │   ├── 00_NORTH_STAR.md
 │   ├── 01_GAME_CONCEPT.md
@@ -25,7 +26,7 @@ UniversalVarietyStore/
 │   ├── 03_technical/   # Unity 架构与数据规范
 │   └── reference/      # 竞品拆解与参考资料
 ├── raw_assets/         # 原始美术/音频/参考素材（不进入 Unity 工程）
-└── unity/              # 预留的 Unity 工程目录（建工程时创建于此）
+└── unity/              # Unity 6 工程目录（自研内容统一放入 Assets/_Project/）
 ```
 
 ---

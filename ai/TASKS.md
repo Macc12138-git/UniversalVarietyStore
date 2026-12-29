@@ -4,16 +4,24 @@
 
 ---
 
-## M0：方案定型与仓库搭建（进行中）
+## M0：工作环境收口与完整方案定型（进行中）
 
+### M0-A：工作环境收口（已完成）
+- [x] 搭建跨设备 Git ＋ AI 持久记忆目录结构并推送至 GitHub
+- [x] 建立 `AGENTS.md` 双 AI 权限隔离协议与 `ai/work_orders/_TEMPLATE.md` 派单规范
+- [x] 实测打通 `codex exec` 只读指挥链路（`codex-cli 0.139.0`）
+- [x] 在 `unity/` 创建 `Unity 6000.3.19f1` 基础工程并核验 `.gitignore` 生效
+- [x] 确认 `unity/` 渲染管线为 Universal 3D URP ＋ 正交相机做 2D/2.5D 卡片风（`[D009]`）
+
+### M0-B：完整游戏方案打磨（已完成）
 - [x] 拆解参考游戏《卡片魔王：只剩个头！》并提炼可借鉴设计
-- [x] 确立项目题材方向（方向 A：深夜奇妙便利店，纯即时制）
-- [x] 制定项目北极星目标、体量上限与 5 条防跑偏红线（`docs/00_NORTH_STAR.md`）
-- [x] 输出核心概念与 60 秒游玩画面（`docs/01_GAME_CONCEPT.md`）
-- [x] 搭建跨设备 Git ＋ AI 持久记忆目录结构并完成 `git init`
-- [x] 细化 M1 白盒核心交互规格文档（操作键位、抓取/放置、属性标签规则、合成逻辑、顾客交付判定）
-- [x] 设计 Unity 2D 技术架构文档（目录规范、ScriptableObject 数据表、状态机与事件总线）
-- [ ] 在 Unity Hub 中使用 Unity 6 (2D URP) 创建 `unity/` 工程并完成基础设置
+- [x] 确立项目题材方向与北极星目标（`docs/00_NORTH_STAR.md`）
+- [x] 模块 1 定稿：纸袋头社畜店长 × 复古霓虹杂货铺 × 50/50 都市奇谭（`docs/02_systems/00_art_and_world.md`）
+- [x] 模块 2 定稿：无倒计时波次营业 ＋ 搞笑捣乱反馈 ＋ 无限货架与每日盲盒（`docs/02_systems/01_core_loop_and_comedy.md`）
+- [x] 模块 3 定稿：黄胶带无限叠罗汉、首批商品/家电/8怪客与 3 突发事件（`docs/02_systems/02_items_appliances_customers.md`）
+- [x] 模块 4 定稿：30 晚长线经营、5 大贴纸流派、3 阶段视觉扩店与 3 结局（`docs/02_systems/03_progression_stickers_endings.md`）
+- [x] 同步修订 M1 白盒交互规格与 Unity 6 URP 技术架构文档
+- [ ] 拆分 M1 首批 Codex 执行任务单（`WO-001` 起）并正式启动 M1 开发
 
 ---
 

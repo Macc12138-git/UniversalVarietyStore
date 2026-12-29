@@ -1,4 +1,4 @@
-# 01｜Unity 6 (2D URP) 技术架构与工程规范
+# 01｜Unity 6 (URP 正交 2D/2.5D) 技术架构与工程规范
 
 > 原则：**个人独立开发极简实用主义**。
 > 用数据驱动（ScriptableObject ＋ 位运算标签）和接口解耦（`IInteractable`）保证后续扩展几十种商品与怪客不烂尾，绝不引入过度复杂的重型框架。
@@ -7,9 +7,9 @@
 
 ## 一、引擎版本与初始工程设置
 
-- **引擎版本**：`Unity 6 (6000.x LTS)`
-- **创建模板**：`Universal 2D (2D URP)`
-- **工程路径**：`UniversalVarietyStore/unity/`（Unity Hub 创建时 Project Name 填 `unity`，Location 选仓库根目录）
+- **引擎版本**：`Unity 6 (6000.3.19f1)`
+- **渲染管线**：`Universal 3D (URP)` ＋ **正交相机（Orthographic）** 做 2D/2.5D 卡片风（详见 `[D009]`，使用 `Sprites-Default` / 自定义 URP 卡片 Shader，不使用 URP 2D Renderer / `Light2D`）
+- **工程路径**：`UniversalVarietyStore/unity/`（已创建完成）
 - **必调 Project Settings（建好工程第一时间检查）**：
   1. `Edit → Project Settings → Editor`：
      - `Asset Serialization Mode` = **Force Text**（文本序列化，Git 合并干净）
@@ -89,7 +89,7 @@ public enum ItemTag
   - `string itemId`、`string displayName`、`ItemTag baseTags`、`Color placeholderColor`、`Sprite icon`、`bool explodesInMicrowave`、`bool triggersSoundOnLand`。
 - **`ItemCard`（场景运行时物体，MonoBehaviour）**：
   - 持有当前动态状态：`ItemTag currentTags`、`string currentName`、`bool isCombined`、`List<ItemDataSO> sourceItems`、`bool isHeld`。
-  - 挂接轻量 `Point Light 2D`（当包含 `ItemTag.Bright` 时自动开启照明，天然适配 M2 停电夜！）。
+  - 挂接轻量柔光光晕子节点（`GlowHalo` Sprite，当包含 `ItemTag.Bright` 时自动亮起，同时兼容 URP 3D 正交，天然适配 M2 停电夜！）。
 
 ### 3. 统一交互接口 `IInteractable`（彻底解耦主角代码）
 
@@ -126,9 +126,9 @@ public interface IInteractable
 
 ---
 
-## 四、2D URP 深夜氛围预留（M1 零成本打底）
+## 四、深夜与停电夜氛围预留（URP 正交方案）
 
-在 `Main_Shop.unity` 中从第一天就配置：
-- 1 个 `Global Light 2D`（强度 `0.85`，略带暖色调，窗外区域可偏蓝紫冷色）；
-- 荧光棒预制体自带 1 个低消耗 `Point Light 2D`（随 `ItemTag.Bright` 自动开关）；
-- 这样等到 M2 做**“暴雨停电夜”**时，只需把 `Global Light 2D` 强度平滑降到 `0.15`，全店停电暗角＋发光奇物照明的效果就会自动成立，无需重构任何光照代码。
+在 `Main_Shop.unity` 中采用零兼容风险的深夜光影方案：
+- 使用**正交主相机**（深夜蓝紫底色）＋ 店内暖色地板/顶棚灯光氛围层；
+- 发光商品（含 `ItemTag.Bright`）与幽灵顾客自带柔和发光圆晕（`GlowHalo`）与轻量粒子；
+- 等到 M2 做**“暴雨停电夜”**时，只需平滑拉暗全局暗角遮罩层并提高发光层亮度，即可呈现极具氛围感的暗黑便利店效果，且完全兼容后续 2.5D 卡片翻面与立体阴影。

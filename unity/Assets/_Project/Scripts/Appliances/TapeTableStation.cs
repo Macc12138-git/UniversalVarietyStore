@@ -33,6 +33,11 @@ namespace UniversalVarietyStore
         }
 
         public void CancelHoldInteract() => wrapTime = 0;
+        internal void ResetForNight()
+        {
+            CancelHoldInteract();
+            SlotA = SlotB = null;
+        }
         private void OnDisable() => CancelHoldInteract();
 
         public bool TickHoldInteract(PlayerController player, float deltaTime)
@@ -44,7 +49,7 @@ namespace UniversalVarietyStore
             }
             if (!IsHoldInteracting) ProceduralSfx.Play(Sfx.Tape);
             juice.Shake();
-            wrapTime += deltaTime;
+            wrapTime += deltaTime * (ShopManager.Instance?.Modifiers.TapeWrapSpeedMultiplier ?? 1);
             if (wrapTime < WrapDuration) return false;
             CancelHoldInteract();
             SlotA.Combine(SlotB);

@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16f3c055cb34a4f499850d57a1893da1, type: 3}
+  m_Name: tape_premium
+  m_EditorClassIdentifier: Assembly-CSharp::UniversalVarietyStore.StickerDataSO
+  stickerId: tape_premium
+  displayName: "\u80F6\u5E26\u6EA2\u4EF7\u5B9A\u5F8B"
+  archetype: 0
+  badgeColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  description: "\u6BCF\u591A\u4E00\u5C42\u52A06\u5143\uFF0C\u649E\u5899\u4E0D\u6563\u67B6"
+  flavorQuip: "\u627F\u91CD\u5899\u4E5F\u5F97\u8D34\u4E24\u5708\u3002"
+  effects:
+    ExtraPricePerStackLayer: 6
+    ExtraBlindBoxCount: 0
+    BurntTipBonus: 0
+    BonusStampsOnPerfect: 0
+    PreventTowerDrop: 1
+    GiantTowerMultiplier: 1
+    HotRevenueMultiplier: 1
+    PlayerSpeedMultiplier: 1
+    WeirdCustomerWeight: 1
+    WeirdCustomerMultiplier: 1
+    MicrowaveSpeedMultiplier: 1
+    TapeWrapSpeedMultiplier: 1
+    HotGiantTowerMultiplier: 1

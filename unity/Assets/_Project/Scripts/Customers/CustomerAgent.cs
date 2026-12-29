@@ -123,6 +123,7 @@ namespace UniversalVarietyStore
 
         private bool Perfect(ItemCard card)
         {
+            if (LovesTower(card.StackCount)) return true;
             if (!Data.wantsBurntOrCombined) return card.CurrentTags.HasAll(DemandTag);
             int bits = (int)(card.CurrentTags & (ItemTag.Hot | ItemTag.Cold | ItemTag.Bright |
                 ItemTag.Loud | ItemTag.Sweet | ItemTag.Weird));
@@ -176,6 +177,9 @@ namespace UniversalVarietyStore
             Sell(card, perfect, false);
         }
 
+        private bool LovesTower(int layers) => layers >= 4 && !Data.wantsBurntOrCombined &&
+            ShopManager.Instance.Modifiers.GiantTowerMultiplier > 1;
+
         private void Sell(ItemCard card, bool perfect, bool airborne)
         {
             State = CustomerState.Reacting;
@@ -183,22 +187,25 @@ namespace UniversalVarietyStore
             target.enabled = false;
             SetHighlighted(false);
             juice.SetMovement(0, 0);
-            card.gameObject.SetActive(false);
-            Destroy(card.gameObject);
-
+            var mods = ShopManager.Instance.Modifiers;
             int layers = card.StackCount;
             bool giant = layers >= 4;
-            int money = Mathf.RoundToInt(card.BasePrice * Data.rewardMultiplier * (perfect ? 1 : .5f));
-            string line = Pick(giant ? Data.giantTowerQuips : perfect ? Data.perfectQuips : Data.partialQuips);
+            bool hot = card.CurrentTags.HasAny(ItemTag.Hot);
+            bool lovesTower = LovesTower(layers);
+            float revenue = card.BasePrice * Data.rewardMultiplier * (perfect ? 1 : .5f);
+            if (ShopManager.IsWeird(Data)) revenue *= mods.WeirdCustomerMultiplier;
+            revenue += (layers - 1) * mods.ExtraPricePerStackLayer;
+            string line = Pick(giant && !lovesTower ? Data.giantTowerQuips : perfect ? Data.perfectQuips : Data.partialQuips);
             if (perfect)
             {
                 if (Data.wantsBurntOrCombined && layers > 1)
                 {
                     int tip = 2 * (layers - 1);
-                    money = (money + tip) * (giant ? 2 : 1);
+                    revenue = (revenue + tip) * (giant ? 2 : 1);
                     line = giant ? $"{layers}层！{line}赏双倍！" : $"{layers}层！{line}";
                 }
-                if (airborne) money += 5;
+                if (lovesTower) revenue *= mods.GiantTowerMultiplier;
+                if (hot && layers >= 3) revenue *= mods.HotGiantTowerMultiplier;
                 effects.Hitstop(.04f);
                 ProceduralSfx.Play(Sfx.Coin);
                 juice.HappyHop();
@@ -210,7 +217,14 @@ namespace UniversalVarietyStore
                 juice.SpinDegrees = 14;
                 juice.Shake();
             }
-            ShopManager.Instance.RecordSale(money);
+            if (hot) revenue *= mods.HotRevenueMultiplier;
+            int money = Mathf.RoundToInt(revenue) + (airborne ? 5 : 0);
+            if (card.CurrentTags.HasAny(ItemTag.Burnt)) money += mods.BurntTipBonus;
+            int stamps = perfect ? 1 + mods.BonusStampsOnPerfect : 0;
+            if (airborne || giant || card.HasSparked) stamps++;
+            card.gameObject.SetActive(false);
+            Destroy(card.gameObject);
+            ShopManager.Instance.RecordSale(money, stamps, perfect, Data.displayName, line);
             Say(line, perfect ? Color.cyan : Color.yellow);
             effects.AddText(transform.position + Vector3.up * 1.45f,
                 $"+{money}元" + (airborne ? "（含空投+5元）" : ""), Color.yellow);

@@ -26,7 +26,7 @@ namespace UniversalVarietyStore
         private Vector2 velocity;
         private float verticalSpeed;
         private int landings;
-        private bool soundsOnLand, bounced;
+        private bool soundsOnLand, bounced, droppingReward;
 
         public static event System.Action<ItemCard, Collider2D> ThrownHit;
         public Transform Transform => transform;
@@ -41,6 +41,29 @@ namespace UniversalVarietyStore
         public bool CanSqueak => isActiveAndEnabled && CanInteract(null) && CurrentTags.HasAny(ItemTag.Loud);
         public Rect ShopBounds { get; set; }
         internal bool ExplodesInMicrowave { get; private set; }
+        internal bool HasSparked { get; private set; }
+
+        public static ItemCard SpawnMysteryReward(ItemCard prefab, ItemDataSO[] stockPool, Vector2 pos, Rect bounds)
+        {
+            if (!prefab || stockPool == null || stockPool.Length == 0) return null;
+            ItemDataSO Pick() => stockPool[Random.Range(0, stockPool.Length)];
+            var data = Pick();
+            var layer = new Layer { Data = data, Tags = data.baseTags };
+            switch (Random.Range(0, 3))
+            {
+                case 0:
+                    layer.Tags = layer.Tags.Heated();
+                    break;
+                case 1:
+                    layer.Tags |= ItemTag.Weird | (Random.value < .5f ? ItemTag.Bright : ItemTag.Burnt);
+                    break;
+                default:
+                    var tower = SpawnLayer(prefab, layer, pos, bounds);
+                    tower.Combine(Spawn(prefab, Pick(), pos, bounds));
+                    return tower;
+            }
+            return SpawnLayer(prefab, layer, pos, bounds);
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetHits() => ThrownHit = null;
@@ -78,7 +101,7 @@ namespace UniversalVarietyStore
             sources.Clear();
             CurrentTags = ItemTag.None;
             BasePrice = 0;
-            soundsOnLand = ExplodesInMicrowave = false;
+            soundsOnLand = ExplodesInMicrowave = HasSparked = false;
             foreach (Transform child in tower)
             {
                 child.gameObject.SetActive(false);
@@ -87,6 +110,7 @@ namespace UniversalVarietyStore
             foreach (var layer in layers)
             {
                 sources.Add(layer.Data);
+                HasSparked |= layer.Sparked;
                 CurrentTags |= layer.Tags;
                 BasePrice += layer.Data.basePrice;
                 soundsOnLand |= layer.Data.triggersSoundOnLand;
@@ -192,8 +216,15 @@ namespace UniversalVarietyStore
             pickup.enabled = shadow.enabled = true;
         }
 
+        internal void DropBesideBox(Vector2 origin)
+        {
+            OnThrown(origin, Vector2.down * 1.5f, .4f, 2.3f);
+            droppingReward = true;
+        }
+
         public void OnThrown(Vector2 origin, Vector2 velocity, float initialHeightZ, float initialVerticalVelocity)
         {
+            droppingReward = false;
             Dock(null, Clamp(origin));
             IsFlying = shadow.enabled = true;
             this.velocity = velocity;
@@ -233,7 +264,7 @@ namespace UniversalVarietyStore
             Vector2 start = transform.position;
             Vector2 next = start + velocity * step;
             Vector2 end = Clamp(next);
-            if (Intercept(start, end - start)) return;
+            if (!droppingReward && Intercept(start, end - start)) return;
             transform.position = end;
             if (next != end) Reflect(next, end);
             juice.SpinDegrees += step * 620;
@@ -286,7 +317,7 @@ namespace UniversalVarietyStore
                 velocity.y *= -.72f;
             }
             juice.Shake();
-            if (StackCount < 4 || impact < 6 || Random.value >= .4f) return;
+            if (StackCount < 4 || impact < 6 || ShopManager.Instance?.Modifiers.PreventTowerDrop == true || Random.value >= .4f) return;
             var top = layers[StackCount - 1];
             layers.RemoveAt(StackCount - 1);
             Refresh();

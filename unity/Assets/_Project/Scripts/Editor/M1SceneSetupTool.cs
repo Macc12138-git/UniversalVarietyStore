@@ -2,7 +2,10 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.UI;
 using Shape = UniversalVarietyStore.RuntimeSpriteFactory.Shape;
 
 namespace UniversalVarietyStore
@@ -38,14 +41,17 @@ namespace UniversalVarietyStore
             EnsureFolder(Root + "/Art", "Sprites");
             EnsureFolder(Root, "Prefabs");
             EnsureFolder(Root + "/Prefabs", "Appliances");
+            EnsureFolder(Root + "/Prefabs", "UI");
             EnsureFolder(Root, "Data");
             EnsureFolder(Root + "/Data", "Config");
             EnsureFolder(Root + "/Data", "Items");
             EnsureFolder(Root + "/Data", "Customers");
+            EnsureFolder(Root + "/Data", "Stickers");
             EnsureFolder(Root, "Scenes");
             var art = SaveArt();
             var items = SaveProfiles("Items", ItemDataSO.CreateWhiteboxStock());
             var customers = SaveProfiles("Customers", CustomerDataSO.CreateWhiteboxCustomers());
+            var stickers = SaveProfiles("Stickers", StickerDataSO.CreateDemoStickers());
 
             var camera = new GameObject("Main Camera", typeof(Camera), typeof(AudioListener)).GetComponent<Camera>();
             camera.tag = "MainCamera";
@@ -63,12 +69,20 @@ namespace UniversalVarietyStore
             var shelfPrefab = SavePrefab<ShelfStation>("Appliances/Shelf", root => BuildShelf(root, art, itemPrefab, items[0]));
             var ovenPrefab = SavePrefab<MicrowaveStation>("Appliances/Microwave", root => BuildOven(root, art));
             var tablePrefab = SavePrefab<TapeTableStation>("Appliances/TapeTable", root => BuildTable(root, art));
+            var signPrefab = SavePrefab<OpenSignStation>("Appliances/OpenSign", root => BuildSign(root, art));
+            var boxPrefab = SavePrefab<MysteryBoxStation>("Appliances/MysteryBox", root => BuildBox(root, art, itemPrefab, items));
 
             var managers = new GameObject("Managers");
             References(managers.AddComponent<HitstopManager>(), ("artSet", art));
             var shop = managers.AddComponent<ShopManager>();
             var navigation = Node("Navigation");
             var entrance = Node("Entrance", navigation, new Vector2(1.1f, 3.25f));
+            var boxes = Node("BlindBoxSpots", navigation);
+            Transform[] blindBoxSpots =
+            {
+                Node("BlindBoxSpot_1", boxes, new Vector2(1.25f, 1.7f)),
+                Node("BlindBoxSpot_2", boxes, new Vector2(2.75f, 1.7f))
+            };
             var destinations = Node("CustomerSpots", navigation);
             Transform[] spots =
             {
@@ -80,6 +94,7 @@ namespace UniversalVarietyStore
             BuildFloor(environment, art);
             BuildWindow(Node("WindowAndStreet", environment), art, shop, entrance.position);
             var stations = Node("Stations");
+            var sign = Place(signPrefab, stations, new Vector2(.05f, 2.95f));
             Vector2[] positions = { new(-5, -2.4f), new(-5, -.4f), new(-5, 1.6f), new(-3, 1.6f), new(-1, 1.6f) };
             var shelves = new ShelfStation[items.Length];
             for (int index = 0; index < shelves.Length; index++)
@@ -97,8 +112,14 @@ namespace UniversalVarietyStore
             var player = Place(playerPrefab, null, new Vector2(0, -2.55f));
             References(player, ("worldCamera", camera));
             References(shop, ("player", player), ("customerPrefab", customerPrefab), ("profiles", customers),
-                ("entrance", entrance), ("spots", spots));
-            References(managers.AddComponent<WhiteboxOverlayUI>(), ("shop", shop), ("shelves", shelves), ("oven", oven), ("table", table));
+                ("entrance", entrance), ("spots", spots), ("openSign", sign), ("mysteryBoxPrefab", boxPrefab),
+                ("blindBoxSpots", blindBoxSpots), ("stickerPool", stickers), ("itemStockPool", items), ("itemCardPrefab", itemPrefab));
+            var overlay = managers.AddComponent<WhiteboxOverlayUI>();
+            References(overlay, ("shop", shop), ("shelves", shelves), ("oven", oven), ("table", table));
+            new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            var hudPrefab = SavePrefab<Canvas>("UI/M2ShopHUD", canvas => BuildHud(canvas, art));
+            var hud = (GameObject)PrefabUtility.InstantiatePrefab(hudPrefab.gameObject, scene);
+            References(hud.GetComponent<M2ShopHudController>(), ("shop", shop), ("whiteboxOverlay", overlay));
 
             if (!EditorSceneManager.SaveScene(scene, ScenePath))
             {
@@ -109,7 +130,226 @@ namespace UniversalVarietyStore
             foreach (var entry in EditorBuildSettings.scenes)
                 if (entry.path != ScenePath) scenes.Add(entry);
             EditorBuildSettings.scenes = scenes.ToArray();
-            Debug.Log("M1 白盒场景已保存并设为启动场景，5 件商品和 3 位怪客已绑定。直接点击顶部 Play 按钮即可试玩 M1！");
+            Debug.Log("M2-B 白盒场景已保存，已绑定翻牌、盲盒、10 张贴纸、5 件商品和 3 位怪客。");
+        }
+
+        private static readonly Color Ink = new Color32(45, 30, 26, 255);
+        private static readonly Color Paper = new Color32(246, 236, 213, 255);
+        private static readonly Color Gold = new Color32(255, 210, 96, 255);
+        private static readonly Color Pine = new Color32(25, 101, 79, 255);
+        private static readonly Color Rust = new Color32(157, 57, 36, 255);
+
+        private static void BuildHud(Canvas canvas, WhiteboxArtSetSO art)
+        {
+            var root = canvas.gameObject;
+            root.layer = LayerMask.NameToLayer("UI");
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            var scaler = root.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920, 1080);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = .5f;
+            root.AddComponent<GraphicRaycaster>();
+            var hud = root.AddComponent<M2ShopHudController>();
+            BuildTopBar(hud, art);
+            BuildClosing(hud, art);
+            BuildStickerPick(hud, art);
+            BuildSummary(hud, art);
+            References(hud, ("allTexts", root.GetComponentsInChildren<Text>(true)));
+        }
+
+        private static RectTransform RectNode(Transform parent, string name, float x, float y, float width, float height)
+        {
+            var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
+            rect.gameObject.layer = parent.gameObject.layer;
+            rect.SetParent(parent, false);
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(.5f, .5f);
+            rect.sizeDelta = new Vector2(width, height);
+            rect.anchoredPosition = new Vector2(x, y);
+            return rect;
+        }
+
+        private static Image Block(Transform parent, string name, float x, float y, float width, float height,
+            Color color, Sprite sprite = null)
+        {
+            var image = RectNode(parent, name, x, y, width, height).gameObject.AddComponent<Image>();
+            image.sprite = sprite;
+            image.type = Image.Type.Simple;
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        private static Text Label(Transform parent, string name, string value, float x, float y,
+            float width, float height, int size, Color color, FontStyle style = FontStyle.Bold)
+        {
+            var text = RectNode(parent, name, x, y, width, height).gameObject.AddComponent<Text>();
+            text.font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.fontSize = size;
+            text.fontStyle = style;
+            text.alignment = TextAnchor.MiddleCenter;
+            text.horizontalOverflow = HorizontalWrapMode.Wrap;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.supportRichText = false;
+            text.raycastTarget = false;
+            text.color = color;
+            text.text = value;
+            return text;
+        }
+
+        private static Button Clickable(Image face)
+        {
+            face.raycastTarget = true;
+            var button = face.gameObject.AddComponent<Button>();
+            button.targetGraphic = face;
+            var colors = button.colors;
+            colors.highlightedColor = new Color(1, .93f, .78f);
+            colors.pressedColor = new Color(.78f, .75f, .7f);
+            button.colors = colors;
+            return button;
+        }
+
+        private static Button ActionButton(Transform parent, string name, string caption, float x, float y,
+            float width, Color color, out Text label)
+        {
+            Block(parent, name + "Shadow", x + 3, y - 5, width, 68, Ink);
+            var face = Block(parent, name, x, y, width, 68, color);
+            label = Label(face.transform, name + "Label", caption, 0, 0, width - 16, 60, 28, Color.white);
+            return Clickable(face);
+        }
+
+        private static void Row(RectTransform rect, float spacing)
+        {
+            var row = rect.gameObject.AddComponent<HorizontalLayoutGroup>();
+            row.childAlignment = TextAnchor.MiddleCenter;
+            row.childControlWidth = row.childControlHeight = false;
+            row.childForceExpandWidth = row.childForceExpandHeight = false;
+            row.spacing = spacing;
+        }
+
+        private static void BuildTopBar(M2ShopHudController hud, WhiteboxArtSetSO art)
+        {
+            var bar = Block(hud.transform, "TopBar", 0, -47, 0, 94, new Color32(30, 24, 47, 246)).rectTransform;
+            bar.anchorMin = Vector2.up;
+            bar.anchorMax = Vector2.one;
+            var line = Block(bar, "BottomRule", 0, -45, 0, 4, Gold).rectTransform;
+            line.anchorMin = new Vector2(0, .5f);
+            line.anchorMax = new Vector2(1, .5f);
+            Block(bar, "DayTicket", -605, 20, 246, 42, Gold, art.card);
+            var badges = RectNode(bar, "StickerBadges", 0, -72, 1472, 40);
+            Row(badges, 10);
+            var roots = new Image[8];
+            var labels = new Text[roots.Length];
+            for (int index = 0; index < roots.Length; index++)
+            {
+                roots[index] = Block(badges, $"Badge_{index + 1}", 0, 0, 174, 38, Gold, art.card);
+                labels[index] = Label(roots[index].transform, $"BadgeName_{index + 1}", "店规贴纸", 0, 0, 168, 36, 20, Ink);
+                roots[index].gameObject.SetActive(false);
+            }
+            References(hud, ("topBar", bar.gameObject), ("stickerBadgeRoots", roots), ("badgeLabels", labels),
+                ("dayPhaseText", Label(bar, "DayPhase", "第 1 晚 · 开店前", -605, 20, 236, 42, 25, Ink)),
+                ("moneyText", Label(bar, "Money", "零钱 0 元", -350, 20, 250, 42, 26, Gold)),
+                ("stampsText", Label(bar, "Stamps", "奇谭印章 0", -90, 20, 260, 42, 26, Paper)),
+                ("servedText", Label(bar, "Served", "接待 0 / 4", 158, 20, 210, 42, 26, Paper)),
+                ("weatherText", Label(bar, "Weather", "霓虹夜", 378, 20, 205, 42, 25, Gold)),
+                ("stickerCountText", Label(bar, "StickerCount", "店规贴纸 0", 610, 20, 230, 42, 25, Paper)),
+                ("controlsText", Label(bar, "Controls", "WASD 移动    F 交互", 0, -21, 1450, 38, 21, Paper, FontStyle.Normal)));
+        }
+
+        private static void Tape(Transform parent, string name, Sprite sprite, float x, float y, float angle, float width)
+        {
+            var strip = Block(parent, name, x, y, width, width / 4, Color.white, sprite);
+            strip.transform.localRotation = Quaternion.Euler(0, 0, angle);
+        }
+
+        private static RectTransform Page(M2ShopHudController hud, string name, float width, float height,
+            Sprite tape, out GameObject modal)
+        {
+            var root = RectNode(hud.transform, name, 0, 0, 0, 0);
+            root.anchorMin = Vector2.zero;
+            root.anchorMax = Vector2.one;
+            modal = root.gameObject;
+            modal.SetActive(false);
+            var scrim = Block(root, "Scrim", 0, 0, 0, 0, new Color32(9, 13, 34, 202));
+            scrim.rectTransform.anchorMin = Vector2.zero;
+            scrim.rectTransform.anchorMax = Vector2.one;
+            scrim.raycastTarget = true;
+            Block(root, "PageShadow", 10, -13, width + 12, height + 12, new Color(0, 0, 0, .45f));
+            Block(root, "PageBorder", 0, 0, width + 12, height + 12, Ink);
+            var page = Block(root, "JournalPage", 0, 0, width, height, Paper).rectTransform;
+            float edge = width / 2 - 84;
+            Tape(page, "LeftTape", tape, -edge, height / 2 - 7, 16, 162);
+            Tape(page, "RightTape", tape, edge, height / 2 - 7, -16, 162);
+            Block(page, "HeaderRule", 0, height / 2 - 104, width - 90, 3, Rust);
+            return page;
+        }
+
+        private static void BuildClosing(M2ShopHudController hud, WhiteboxArtSetSO art)
+        {
+            var page = Page(hud, "ClosingModal", 980, 680, art.tape, out var modal);
+            var cards = new GameObject[4];
+            var reviews = new Text[4];
+            for (int index = 0; index < cards.Length; index++)
+            {
+                bool left = index % 2 == 0;
+                var note = RectNode(page, $"ReviewCard_{index + 1}", left ? -228 : 228, index < 2 ? 58 : -110, 426, 138);
+                note.localRotation = Quaternion.Euler(0, 0, left ? 1.4f : -1.4f);
+                cards[index] = note.gameObject;
+                Block(note, "Shadow", 4, -5, 426, 138, new Color( .26f, .13f, .08f, .24f), art.card);
+                Color paper = index == 0 || index == 3 ? new Color32(255, 239, 152, 255) : new Color32(255, 207, 197, 255);
+                Block(note, "Memo", 0, 0, 426, 138, paper, art.card);
+                Tape(note, "Tab", art.tape, -2, 66, left ? -5 : 5, 92);
+                reviews[index] = Label(note, "Review", "顾客留言", 0, -5, 388, 112, 23, Ink, FontStyle.Normal);
+            }
+            var next = ActionButton(page, "ClosingNext", "抽取店铺新规贴纸 →", 0, -260, 452, Rust, out var caption);
+            References(hud, ("closingModal", modal), ("reviewCards", cards), ("reviewLabels", reviews),
+                ("closingNextButton", next), ("closingNextLabel", caption),
+                ("closingTitleText", Label(page, "ClosingTitle", "第 1 晚 · 打烊手账", 0, 279, 720, 74, 43, Ink)),
+                ("closingStatsText", Label(page, "ClosingStats", "本晚零钱 ｜ 奇谭印章 ｜ 接待", 0, 187, 914, 84, 25, Ink)));
+        }
+
+        private static void BuildStickerPick(M2ShopHudController hud, WhiteboxArtSetSO art)
+        {
+            var page = Page(hud, "StickerPickModal", 1320, 680, art.tape, out var modal);
+            Label(page, "PickTitle", "抽取 1 张店铺新规贴纸（永久生效）", 0, 279, 1040, 74, 41, Ink);
+            var row = RectNode(page, "Choices", 0, -48, 1212, 470);
+            Row(row, 36);
+            References(hud, ("stickerPickModal", modal));
+            using var serialized = new SerializedObject(hud);
+            var slots = serialized.FindProperty("stickerCards");
+            slots.arraySize = 3;
+            for (int index = 0; index < slots.arraySize; index++)
+            {
+                var face = Block(row, $"StickerCard_{index + 1}", (index - 1) * 416, 0, 380, 470, Ink);
+                var card = face.transform;
+                Block(card, "Ivory", 0, 0, 372, 462, new Color32(255, 251, 232, 255));
+                var stripe = Block(card, "Stripe", 0, 173, 340, 56, Gold);
+                Tape(card, "Tape", art.tape, 0, 227, index == 1 ? 7 : -7, 136);
+                Block(card, "RuleLine", 0, 50, 310, 2, new Color32(193, 152, 117, 255));
+                slots.GetArrayElementAtIndex(index).boxedValue = new M2ShopHudController.StickerCard
+                {
+                    card = Clickable(face),
+                    stripe = stripe,
+                    archetype = Label(stripe.transform, "Archetype", "流派", 0, 0, 320, 52, 25, Ink),
+                    title = Label(card, "Title", "店规名称", 0, 98, 348, 76, 36, Ink),
+                    rule = Label(card, "Rule", "经营规则", 0, -9, 320, 108, 26, Ink),
+                    quip = Label(card, "Quip", "店长批注", 0, -96, 334, 64, 22, new Color32(129, 84, 55, 255), FontStyle.Italic),
+                    confirm = ActionButton(card, "Confirm", "贴上店规墙", 0, -172, 284, Pine, out _)
+                };
+            }
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void BuildSummary(M2ShopHudController hud, WhiteboxArtSetSO art)
+        {
+            var page = Page(hud, "DemoCompleteModal", 960, 620, art.tape, out var modal);
+            Label(page, "SummaryTitle", "3 晚试玩 Demo 通关手账！", 0, 249, 740, 74, 43, Ink);
+            Block(page, "Ledger", 0, 30, 850, 292, new Color32(255, 249, 228, 255), art.card);
+            Block(page, "Divider", 0, 61, 750, 2, Rust);
+            References(hud, ("demoCompleteModal", modal),
+                ("summaryText", Label(page, "Summary", "总零钱 ｜ 奇谭印章", 0, 30, 810, 264, 31, Ink)),
+                ("endlessButton", ActionButton(page, "Endless", "继续无尽营业 →", -204, -207, 366, Pine, out _)),
+                ("restartButton", ActionButton(page, "Restart", "重新开始 3 晚", 204, -207, 366, Rust, out _)));
         }
 
         private static WhiteboxArtSetSO SaveArt()
@@ -302,6 +542,22 @@ namespace UniversalVarietyStore
             for (int index = 0; index < effects.Length; index++)
                 effects[index] = SpriteNode(group, $"Effect_{index}", art.glow, 80, 1, visible: false);
             References(oven, ("visual", visual), ("effects", effects));
+        }
+
+        private static void BuildSign(OpenSignStation sign, WhiteboxArtSetSO art)
+        {
+            var visual = Station(sign, art, new Color(.16f, .1f, .2f), 1.18f);
+            var board = Sticker(visual, "Board", art, 5, Color.white, 1.06f, .65f);
+            References(sign, ("board", board));
+            sign.SetOpen(false);
+        }
+
+        private static void BuildBox(MysteryBoxStation box, WhiteboxArtSetSO art, ItemCard prefab, ItemDataSO[] items)
+        {
+            var visual = Station(box, art, new Color(.6f, .31f, .72f), 1);
+            SpriteNode(visual, "Seal", art.tape, 5, 1).transform.localRotation = Quaternion.Euler(0, 0, 90);
+            Sticker(visual, "Lid", art, 6, new Color(1, .5f, .26f), 1.04f, .24f, 0, .36f);
+            References(box, ("itemCardPrefab", prefab), ("stockPool", items));
         }
 
         private static void BuildTable(TapeTableStation table, WhiteboxArtSetSO art)

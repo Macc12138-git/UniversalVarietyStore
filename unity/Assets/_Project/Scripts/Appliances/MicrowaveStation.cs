@@ -10,6 +10,8 @@ namespace UniversalVarietyStore
         [SerializeField] private Transform visual = null;
         private ItemCard item;
         private float elapsed;
+        private float Speed => ShopManager.Instance?.Modifiers.MicrowaveSpeedMultiplier ?? 1;
+        private float BurnThreshold => Speed > 1 ? 8 : 6;
         [SerializeField] private SpriteRenderer[] effects = null;
 
         public Transform Transform => transform;
@@ -20,7 +22,7 @@ namespace UniversalVarietyStore
         {
             MicrowaveStage.Empty => 0,
             MicrowaveStage.Heating => Mathf.Clamp01(elapsed / (item.ExplodesInMicrowave ? 2 : 3)),
-            MicrowaveStage.Hot => Mathf.Clamp01((elapsed - 3) / 3),
+            MicrowaveStage.Hot => Mathf.Clamp01((elapsed - 3) / (BurnThreshold - 3)),
             _ => 1
         };
         public string StatusLabel => Stage switch
@@ -42,12 +44,15 @@ namespace UniversalVarietyStore
         {
             if (!CanInteract(player.HeldItem)) return;
             if (!HasItem) Insert((ItemCard)player.TakeHeldItem());
-            else if (player.TryPickUp(item))
-            {
-                item = null;
-                Stage = MicrowaveStage.Empty;
-                foreach (var effect in effects) effect.enabled = false;
-            }
+            else if (player.TryPickUp(item)) ResetForNight();
+        }
+
+        internal void ResetForNight()
+        {
+            item = null;
+            elapsed = 0;
+            Stage = MicrowaveStage.Empty;
+            foreach (var effect in effects) effect.enabled = false;
         }
 
         public bool TryAcceptThrownItem(ItemCard card)
@@ -69,8 +74,8 @@ namespace UniversalVarietyStore
 
         private void Update()
         {
-            if (!HasItem) return;
-            elapsed += Time.deltaTime;
+            if (!HasItem || ShopManager.Instance?.IsModalPhase == true) return;
+            elapsed += Time.deltaTime * Speed;
             if (Stage == MicrowaveStage.Heating && item.ExplodesInMicrowave && elapsed >= 2)
             {
                 Stage = MicrowaveStage.ShortCircuit;
@@ -89,7 +94,7 @@ namespace UniversalVarietyStore
                 juice.Squash();
                 HitstopManager.Instance?.AddText(transform.position, StatusLabel, Color.white);
             }
-            if (Stage == MicrowaveStage.Hot && elapsed >= 6)
+            if (Stage == MicrowaveStage.Hot && elapsed >= BurnThreshold)
             {
                 Stage = MicrowaveStage.Burnt;
                 item.Heat(true);

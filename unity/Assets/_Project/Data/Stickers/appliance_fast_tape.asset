@@ -1,0 +1,34 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 16f3c055cb34a4f499850d57a1893da1, type: 3}
+  m_Name: appliance_fast_tape
+  m_EditorClassIdentifier: Assembly-CSharp::UniversalVarietyStore.StickerDataSO
+  stickerId: appliance_fast_tape
+  displayName: "\u5DE5\u4E1A\u5BBD\u80F6\u5E26"
+  archetype: 4
+  badgeColor: {r: 0, g: 1, b: 1, a: 1}
+  description: "\u957F\u6309F\u6253\u5305\u8017\u65F6\u51CF\u534A"
+  flavorQuip: "\u624B\u6307\u4E0D\u5728\u4FDD\u4FEE\u8303\u56F4\u5185\u3002"
+  effects:
+    ExtraPricePerStackLayer: 0
+    ExtraBlindBoxCount: 0
+    BurntTipBonus: 0
+    BonusStampsOnPerfect: 0
+    PreventTowerDrop: 0
+    GiantTowerMultiplier: 1
+    HotRevenueMultiplier: 1
+    PlayerSpeedMultiplier: 1
+    WeirdCustomerWeight: 1
+    WeirdCustomerMultiplier: 1
+    MicrowaveSpeedMultiplier: 1
+    TapeWrapSpeedMultiplier: 2
+    HotGiantTowerMultiplier: 1

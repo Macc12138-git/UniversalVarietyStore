@@ -1,12 +1,14 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace UniversalVarietyStore
 {
     [DefaultExecutionOrder(100)]
     public sealed class WhiteboxOverlayUI : MonoBehaviour
     {
-        private const string Controls = "WASD移动 | F交互/拿取(胶带台长按F) | 左键投掷/捏鸡 | 右键轻放 | Tab停电夜 | R重置波次";
+        public bool SuppressModalAndTopHud { get; set; }
+        private const string Controls = "WASD移动 | F交互(胶带台长按F) | 左键投掷/捏鸡 | 右键轻放 | Tab停电夜 | R重置本晚";
         private static readonly Color Ink = new(.055f, .044f, .12f, .93f);
         private static readonly Color Mint = new(.43f, 1, .84f);
         private static readonly Color Gold = new(1, .83f, .4f);
@@ -40,14 +42,45 @@ namespace UniversalVarietyStore
             if (font) Destroy(font);
         }
 
+        private void Update()
+        {
+            var keys = Keyboard.current;
+            if (SuppressModalAndTopHud || !shop.IsModalPhase || keys == null) return;
+            bool enter = keys.enterKey.wasPressedThisFrame || keys.numpadEnterKey.wasPressedThisFrame;
+            switch (shop.Phase)
+            {
+                case ShopPhase.ClosingSummary:
+                    if (enter || keys.spaceKey.wasPressedThisFrame) shop.BeginStickerPick();
+                    break;
+                case ShopPhase.StickerPick:
+                    int index = keys.digit1Key.wasPressedThisFrame ? 0 : keys.digit2Key.wasPressedThisFrame ? 1 :
+                        keys.digit3Key.wasPressedThisFrame ? 2 : -1;
+                    if (index >= 0 && index < shop.CurrentStickerChoices.Count)
+                        shop.SelectSticker(shop.CurrentStickerChoices[index]);
+                    break;
+                case ShopPhase.DemoComplete:
+                    if (enter) shop.EnterEndlessMode();
+                    else if (keys.rKey.wasPressedThisFrame) shop.RestartDemo();
+                    break;
+            }
+        }
+
         private void LateUpdate()
         {
             int size = Mathf.Clamp(Mathf.RoundToInt(Screen.height / 58f), 12, 24);
             if (label.fontSize != size) label.fontSize = size;
             line = size + 7;
             string night = shop.IsBlackout ? "暴雨停电夜" : "霓虹夜";
-            status = $"《巷口25点便利店 M1白盒》  ｜  营业额 {shop.Money}元  ｜  接待 {shop.ServedCount}/{shop.WaveTarget}  ｜  {night}";
-            if (shop.ServedCount == shop.WaveTarget) status += "  ·  本波完成！";
+            string phase = shop.Phase switch
+            {
+                ShopPhase.PreOpen => "开店前",
+                ShopPhase.Open => shop.IsClosing ? "打烊中" : "营业中",
+                ShopPhase.ClosingSummary => "打烊手账",
+                ShopPhase.StickerPick => "选贴纸",
+                _ => "试玩通关"
+            };
+            status = $"第{shop.DayIndex}晚 · {phase} | 零钱 {shop.Money}元 | 奇谭印章 {shop.WeirdStamps} | 贴纸 {shop.ActiveStickers.Count} | 接待 {shop.ServedCount}/{shop.WaveTarget} | {night}";
+            if (shop.IsModalPhase) return;
             progress = "老式微波炉 · " + oven.StatusLabel;
             slots = table.IsHoldInteracting ? "缠胶带中..." : $"黄胶带台  {table.SlotCount}/2" + (table.IsFull ? "  可打包" : "");
             prompt = shop.Player.Prompt;
@@ -111,6 +144,17 @@ namespace UniversalVarietyStore
         {
             if (Event.current.type != EventType.Repaint || !world || line == 0) return;
             Color previous = GUI.color;
+            if (shop.IsModalPhase)
+            {
+                if (!SuppressModalAndTopHud) DrawModal();
+                GUI.color = previous;
+                return;
+            }
+            if (shop.OpenSign)
+            {
+                bool open = shop.Phase == ShopPhase.Open && !shop.IsClosing;
+                Caption(ScreenPoint(shop.OpenSign.transform.position), open ? "营业中" : "打烊", Color.white, false);
+            }
             foreach (var shelf in shelves)
                 Caption(ScreenPoint(shelf.transform.position + Vector3.up * .7f), shelf.Stock ? shelf.Stock.displayName : "空货架", Gold);
             Vector2 wrap = ScreenPoint(table.transform.position + Vector3.up * .75f);
@@ -150,10 +194,47 @@ namespace UniversalVarietyStore
                 if (target is ItemCard) hint = ScreenPoint(target.Transform.position + Vector3.up * .6f);
                 Caption(hint, prompt, Mint);
             }
-            Fill(new Rect(0, 0, Screen.width, line * 2 + 4), Ink);
-            Caption(new Vector2(Screen.width / 2f, line * .5f), status, Gold, false);
-            Caption(new Vector2(Screen.width / 2f, line * 1.5f), Controls, Color.white, false);
+            if (!SuppressModalAndTopHud)
+            {
+                Fill(new Rect(0, 0, Screen.width, line * 2 + 4), Ink);
+                Caption(new Vector2(Screen.width / 2f, line * .5f), status, Gold, false);
+                Caption(new Vector2(Screen.width / 2f, line * 1.5f), Controls, Color.white, false);
+            }
             GUI.color = previous;
+        }
+
+        private void DrawModal()
+        {
+            var center = new Vector2(Screen.width, Screen.height) * .5f;
+            float width = Mathf.Min(Screen.width, line * 48);
+            Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(0, 0, 0, .48f));
+            Fill(new Rect(center.x - width / 2, center.y - line * 7, width, line * 14), Ink);
+            void Row(float offset, string text, Color color) => Caption(center + Vector2.up * line * offset, text, color, false);
+            Row(-5.8f, status, Gold);
+            if (shop.Phase == ShopPhase.ClosingSummary)
+            {
+                Row(-4, $"本晚 +{shop.NightMoney}元  ·  +{shop.NightStamps}枚印章  ·  完美成交 {shop.NightPerfectCount} 次", Mint);
+                if (shop.NightReviews.Count == 0) Row(0, "今晚没人留言，账本先睡了。", Color.white);
+                int index = 0;
+                foreach (var review in shop.NightReviews)
+                    Row(-2.8f + index++ * 1.1f, $"{review.CustomerName}：{review.Quip}  +{review.Money}元", review.IsPerfect ? Mint : Color.white);
+                Row(5.6f, "[Enter / Space] 继续", Gold);
+            }
+            else if (shop.Phase == ShopPhase.StickerPick)
+            {
+                Row(-4, "按数字键选一张店规贴纸，下一晚生效", Mint);
+                for (int index = 0; index < shop.CurrentStickerChoices.Count; index++)
+                {
+                    var sticker = shop.CurrentStickerChoices[index];
+                    Row(index * 3 - 2, $"[{index + 1}] {sticker.displayName} · {sticker.description}", sticker.badgeColor);
+                    Row(index * 3 - 1, sticker.flavorQuip, Color.white);
+                }
+            }
+            else
+            {
+                Row(-1, "三晚通关！巷口的灯还亮着。", Mint);
+                Row(2, "[Enter] 带着店规进入无尽模式    [R] 重新开始三晚", Gold);
+            }
         }
     }
 }

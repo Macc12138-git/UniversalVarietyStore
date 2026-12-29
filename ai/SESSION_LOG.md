@@ -37,3 +37,18 @@
   - 记录 `[D015]` 并同步更新 `docs/02_systems/01_m1_whitebox_spec.md`，落地 `WO-005`：全局交互统一归口到 `F` 键（货架拿/收、地上拾取、微波炉存/取、胶带台存/取及 2 槽满后长按 `F` 0.65s 缠胶带合成带进度条、顾客递货），鼠标左键改为朝鼠标方向投掷（空手捏响尖叫鸡），鼠标右键改为平稳轻放。
   - 审查全部修改脚本并经 Funplay Unity MCP（端口 `25586`）完成真实 Unity 刷新重编译（0 Error / 0 Warning，序列化零断链）。
 - **下次衔接点**：开发者直接点击 Unity ▶ Play 验收新版操控手感。
+
+## 2026-12-29（M2-B 完整 3 晚循环、10 张生效贴纸与手账风 uGUI 预制体落地）
+- **阶段**：`M2-B 公开试玩 Demo 循环与构筑骨架（编码＋MCP实机 0 Error/0 Warning 验收通过，待开发者试玩）`
+- **完成内容**：
+  - M1 封版提交（`4db2741`），勾选 `ai/TASKS.md` M1 全部条目。
+  - 完成 `WO-006`：新增 `StickerDataSO`（10 张真实生效流派贴纸资产）、`OpenSignStation`（`OpenSign.prefab`）、`MysteryBoxStation`（`MysteryBox.prefab`），升级 `ShopManager` 为完整 3 晚三段式循环＋双货币（零钱/奇谭印章）＋顾客评价手账＋无尽模式，全部贴纸效果真实接入微波炉、胶带台、高塔、顾客收益与店长移速。
+  - 完成 `WO-007`：新增 `M2ShopHudController` 并通过 `M1SceneSetupTool` 落盘 `Prefabs/UI/M2ShopHUD.prefab` 与场景 `EventSystem`（`InputSystemUIInputModule`），全面接管顶栏状态、店规贴纸墙、米黄胶带打烊手账、3 选 1 经营贴纸大卡与 3 晚通关总结；经 Funplay Unity MCP 实机编译、落盘与 Play Mode 验证 **0 Error / 0 Warning**。
+- **下次衔接点**：开发者实机试玩 M2-B 3 晚完整循环并决定进入 M2-A（正式贴纸美术换装）或 M2-C（内容扩充与完整停电夜）。
+
+## 2026-12-29（重大方案升级定稿：[D016] 商品主导经济三渠道 ＋ [D017] 多主题分店关卡制）
+- **阶段**：`M2 方案升级定稿 → 准备开启 M2-B2（WO-008）`
+- **完成内容**：
+  - 结合实机试玩反馈，正式拍板并写入 `[D016]`、`[D017]`：确立“商品主导售价 ＋ 货架有限库存（保留 1 个免费/低价保底货）＋ 每日固定进货单 / 游历盲盒商人 / 自愿深夜拍卖行（明拍+盲拍）”的完整经济闭环；确立“《胡闹厨房》式多主题单屏分店关卡制（每站 5~7 晚，锁死 5~6 基础货架＋1 个稀有特卖展台）”以在不增加单屏拥挤度的前提下撑起 5~7 小时耐玩度。
+  - 同步修订 `docs/02_systems/01_core_loop_and_comedy.md`、`docs/02_systems/03_progression_stickers_endings.md`、`ai/TASKS.md` 与 `ai/STATUS.md`。
+- **下次衔接点**：开发者确认启动 `WO-008`（阶段 1：商品主导定价、有限库存、稀有特卖展台与每日固定进货单）。

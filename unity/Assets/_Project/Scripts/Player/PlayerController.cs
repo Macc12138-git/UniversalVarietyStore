@@ -49,8 +49,25 @@ namespace UniversalVarietyStore
             if (expression == BagExpression.Happy) juice.HappyHop();
         }
 
+        internal void StopControls()
+        {
+            CancelWork();
+            Focus(null);
+            waitForRelease = true;
+            velocity = Vector2.zero;
+            juice.SetMovement(0, facing);
+        }
+
+        internal void ResetForNight()
+        {
+            StopControls();
+            held = null;
+            SetExpression(BagExpression.Normal);
+        }
+
         private void Update()
         {
+            if (ShopManager.Instance && ShopManager.Instance.IsModalPhase) return;
             if (Time.timeScale == 0) return;
             if (expressionTime > 0 && (expressionTime -= Time.deltaTime) <= 0)
                 SetExpression(BagExpression.Normal);
@@ -115,12 +132,13 @@ namespace UniversalVarietyStore
                 keyboard.dKey.ReadValue() - keyboard.aKey.ReadValue(),
                 keyboard.wKey.ReadValue() - keyboard.sKey.ReadValue());
             float rate = input == Vector2.zero ? braking : acceleration;
-            velocity = Vector2.MoveTowards(velocity, input.normalized * moveSpeed, rate * Time.deltaTime);
+            float speed = moveSpeed * (ShopManager.Instance?.Modifiers.PlayerSpeedMultiplier ?? 1);
+            velocity = Vector2.MoveTowards(velocity, input.normalized * speed, rate * Time.deltaTime);
             Vector2 previous = transform.position;
             Vector2 next = Clamp(previous + velocity * Time.deltaTime);
             transform.position = new Vector3(next.x, next.y, transform.position.z);
             if (input.x != 0) facing = Mathf.Sign(input.x);
-            juice.SetMovement((next - previous).magnitude / Mathf.Max(.00001f, moveSpeed * Time.deltaTime), facing);
+            juice.SetMovement((next - previous).magnitude / Mathf.Max(.00001f, speed * Time.deltaTime), facing);
             holdAnchor.localPosition = new Vector3(.64f * facing, .35f);
         }
 

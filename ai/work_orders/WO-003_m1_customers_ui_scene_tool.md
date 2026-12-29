@@ -1,6 +1,6 @@
 # WO-003｜3 位测试怪客、中文白盒吐槽 HUD 与一键搭建 M1 场景工具
 
-> **状态**：待审核（未派发）
+> **状态**：已完成（主控 AI 审查通过）
 > **所属里程碑**：`M1 白盒原型`（第 3 / 3 单 —— 完成后即可在 Unity 里直接开玩 M1！）
 > **前置依赖**：`WO-002` 验收通过
 > **必读参考文档**：`AGENTS.md`、`docs/02_systems/01_m1_whitebox_spec.md`、`docs/02_systems/02_items_appliances_customers.md`、`docs/03_technical/01_unity_architecture.md`

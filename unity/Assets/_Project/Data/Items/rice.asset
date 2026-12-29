@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68366277f240193448b5db25ef4ad02e, type: 3}
+  m_Name: rice
+  m_EditorClassIdentifier: Assembly-CSharp::UniversalVarietyStore.ItemDataSO
+  itemId: rice
+  displayName: "\u539F\u5473\u996D\u56E2"
+  baseTags: 0
+  cardColor: {r: 1, g: 1, b: 1, a: 1}
+  basePrice: 10
+  explodesInMicrowave: 0
+  triggersSoundOnLand: 0
+  hitFaceQuip: "\u996D\u56E2\u4E0D\u662F\u68D2\u7403\uFF01"

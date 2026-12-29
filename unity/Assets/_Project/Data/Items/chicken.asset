@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68366277f240193448b5db25ef4ad02e, type: 3}
+  m_Name: chicken
+  m_EditorClassIdentifier: Assembly-CSharp::UniversalVarietyStore.ItemDataSO
+  itemId: chicken
+  displayName: "\u5C16\u53EB\u9E21"
+  baseTags: 32
+  cardColor: {r: 1, g: 0.92156863, b: 0.015686275, a: 1}
+  basePrice: 10
+  explodesInMicrowave: 0
+  triggersSoundOnLand: 1
+  hitFaceQuip: "\u5230\u5E95\u8C01\u5728\u53EB\uFF1F\uFF01"

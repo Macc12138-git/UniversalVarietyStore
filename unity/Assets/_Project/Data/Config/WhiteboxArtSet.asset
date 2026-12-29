@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bce8498d34d49f44eb4b30c30325e7ae, type: 3}
+  m_Name: WhiteboxArtSet
+  m_EditorClassIdentifier: Assembly-CSharp::UniversalVarietyStore.WhiteboxArtSetSO
+  card: {fileID: 21300000, guid: 9b6d216e06d22944b9aaf65b3004f0a9, type: 3}
+  highlight: {fileID: 21300000, guid: 0df5440f610bdec4db29e82f13f7908c, type: 3}
+  shadow: {fileID: 21300000, guid: 52f5dbec72938cf49969d47cedc1bab1, type: 3}
+  glow: {fileID: 21300000, guid: 5e2dc4408f5b1bc40b5418622b202ab9, type: 3}
+  soundRing: {fileID: 21300000, guid: 0e0d5325ba373964e9826660eceef16b, type: 3}
+  tape: {fileID: 21300000, guid: 8f488b93f154ca949993ae1bc9e9df59, type: 3}
+  bagNormal: {fileID: 21300000, guid: b144d87743ecb224bb3bca2c0f97992d, type: 3}
+  bagSweating: {fileID: 21300000, guid: a3ac96a8b46503a42b36900e5add5a77, type: 3}
+  bagHappy: {fileID: 21300000, guid: 3c418e48f6600384393dc9daef082a5f, type: 3}
+  vignette: {fileID: 21300000, guid: 824fba7541a4197448dbe83de4a72ae7, type: 3}

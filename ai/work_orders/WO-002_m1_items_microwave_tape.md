@@ -1,6 +1,6 @@
 # WO-002｜商品系统、5 货架、老式微波炉与黄胶带无限叠罗汉
 
-> **状态**：待审核（未派发）
+> **状态**：已完成（主控 AI 审查通过）
 > **所属里程碑**：`M1 白盒原型`（第 2 / 3 单）
 > **前置依赖**：`WO-001` 验收通过
 > **必读参考文档**：`AGENTS.md`、`docs/02_systems/01_m1_whitebox_spec.md`、`docs/02_systems/02_items_appliances_customers.md`、`docs/03_technical/01_unity_architecture.md`

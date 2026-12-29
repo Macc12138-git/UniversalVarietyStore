@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "funplay-unity": {
+      "serverUrl": "http://127.0.0.1:25586/mcp/project/9fb406e27424f61d2adc6d45ff0bc256af71201e9f932458c31be3f7b76df240/"
+    }
+  }
+}

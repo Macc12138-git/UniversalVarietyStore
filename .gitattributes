@@ -1,0 +1,42 @@
+# 跨平台换行符统一（避免 macOS 与 Windows 切换时出现大量无意义 diff）
+* text=auto eol=lf
+
+# 文档与代码强制 LF
+*.md text eol=lf
+*.cs text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.txt text eol=lf
+*.shader text eol=lf
+*.hlsl text eol=lf
+*.cginc text eol=lf
+
+# Unity 文本序列化文件（建议 Unity 内设为 Force Text）
+*.unity text eol=lf
+*.prefab text eol=lf
+*.asset text eol=lf
+*.mat text eol=lf
+*.anim text eol=lf
+*.controller text eol=lf
+*.meta text eol=lf
+
+# 二进制资源（避免 Git 破坏文件）
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.psd binary
+*.aseprite binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.ttf binary
+*.otf binary
+*.fbx binary
+*.zip binary
+
+# 如后续大型二进制素材增多，可启用 Git LFS 并取消以下注释：
+# *.psd filter=lfs diff=lfs merge=lfs -text
+# *.wav filter=lfs diff=lfs merge=lfs -text
+# *.png filter=lfs diff=lfs merge=lfs -text

@@ -3,32 +3,30 @@
 > 本文件每次收工覆盖更新，始终保持精简（50 行以内），方便任意设备的 AI 10 秒接手。
 
 - **最后更新**：2026-12-29
-- **当前里程碑**：`M0 方案设计与项目搭建`
-- **Unity 工程状态**：尚未创建（处于方案期，预留路径 `unity/`）
+- **当前里程碑**：`M0 方案收尾 → 即将进入 M1 白盒原型开发`
+- **Unity 工程状态**：方案已定（Unity 6 + 2D URP），待在 `unity/` 下新建工程
 
 ---
 
 ## 最近完成了什么
 
-1. 完成竞品《卡片魔王：只剩个头！》深度拆解并归档至 `docs/reference/demon_lord_just_a_block_analysis.md`。
-2. 敲定本项目方向：**方向 A —— 深夜奇妙便利店 / 万事杂货铺**（纯即时制、2D 卡片风、个人独立开发、Steam 平价高口碑）。
-3. 锁定项目北极星目标、体量边界与 5 条防跑偏红线（见 `docs/00_NORTH_STAR.md`）。
-4. 完成概念与初步玩法梳理（见 `docs/01_GAME_CONCEPT.md`）。
-5. 搭建完成支持跨设备 AI 记忆的 Git 仓库结构（`AGENTS.md` + `ai/` + `docs/` + Unity `.gitignore`）。
+1. 完成项目结构搭建并已推送至 GitHub 远程仓库 `Macc12138-git/UniversalVarietyStore`（`main` 分支）。
+2. 拍板引擎与操控方案：**Unity 6 (2D URP)** ＋ **WASD 移动 ＋ 鼠标指向/左键抓放交付/右键整活丢出**（已记入 `ai/DECISIONS.md` `[D007]`）。
+3. 完成 M1 白盒交互规格文档：`docs/02_systems/01_m1_whitebox_spec.md`（键鼠规则、4+1 标签、5 商品、3 设施、3 怪客、交付判定与 5 项必做 Juice）。
+4. 完成 Unity 6 技术架构文档：`docs/03_technical/01_unity_architecture.md`（`Assets/_Project/` 目录、`[Flags] ItemTag` 位运算、`IInteractable` 接口、2.5D 抛掷与 2D URP 光照打底）。
 
 ---
 
 ## 下次开工第一步（Next Action）
 
-进入 **M0 下半段 —— 把 M1 白盒原型的具体规则与技术结构定死**：
-1. 细化 `docs/02_systems/`：敲定 M1 白盒阶段最小需要的 **3~5 种基础商品、2 台核心设施（微波炉＋胶带台）、3 位测试顾客** 的具体交互状态与边界规则（例如：拿取、放下、合成、交付、顾客满意度判定）。
-2. 拟定 `docs/03_technical/`：确定 Unity 版本（如 Unity 6 / 2022.3 LTS 2D URP）、核心数据驱动结构（ScriptableObject 配置商品与标签）和场景层次。
-3. 方案确认后，在 `unity/` 下创建正式 Unity 工程，进入 **M1 白盒原型开发**。
+1. 将本轮新增的 M1 规格与技术架构文档提交并 `git push` 到远程仓库。
+2. 打开 Unity Hub，用 **Unity 6（Universal 2D / 2D URP 模板）** 在仓库根目录下新建名为 `unity` 的工程（最终路径：`UniversalVarietyStore/unity/`）。
+3. 工程建好并检查完 `Force Text` 与 `Physics 2D Gravity = (0,0)` 后，开始编写 **M1 第一批核心代码**：
+   - `ItemTag` + `ItemDataSO` + `ItemCard`
+   - `PlayerController` + `MouseInteractor` + `CardJuiceAnimator`（先跑通店里移动、抓放与抛掷手感！）
 
 ---
 
 ## 当前阻塞 / 待拍板事项
 
-- [ ] 确认准备使用的 Unity 具体版本号与渲染管线（建议 Unity 2022.3 LTS 或 Unity 6，2D URP）。
-- [ ] 确认操作键位偏好（纯键盘 `WASD + 空格 + E`，还是支持鼠标点击/手柄）。
-- [ ] 确认是否需要补充绑定 Git 远程仓库并完成首次 `git push`。
+- [ ] 本机通过 Unity Hub 创建 `UniversalVarietyStore/unity/` 工程（Unity 6, 2D URP）。

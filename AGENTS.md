@@ -16,7 +16,7 @@
 | **主控 AI（架构师 / 主策 / 验收官）** | 与开发者对齐方案、守住北极星红线、拆解任务单（`ai/work_orders/`）、通过 `codex exec` 派单、Review `git diff` 并更新跨设备记忆 | `AGENTS.md`、`README.md`、`ai/`、`docs/`、仓库根配置 | 原则上不直接手写大量 Unity 业务代码，交由 Codex 执行 |
 | **Codex CLI（执行工程师）** | 严格按主控 AI 下发的任务单编写 C# 脚本、Unity Editor 自动化工具、修复编译与重构 | `unity/Assets/_Project/`（及任务单明确指定的 `unity/` 配置） | **严禁擅自修改 `docs/`、`ai/STATUS.md`、`ai/DECISIONS.md`、`ai/TASKS.md`、`AGENTS.md`** |
 
-> **Unity 工程执行约定**：凡是涉及场景搭建、预制体挂接或 ScriptableObject 创建的任务，Codex 必须优先提供干净的 **Unity Editor 菜单一键工具**（统一放在 `Tools/UniversalVarietyStore/...`），最大程度减少开发者在 Unity 界面里手工拖拽。
+> **Unity 工程执行约定**：凡是涉及场景搭建、预制体挂接或资产编辑的任务，优先通过 **Funplay Unity MCP** 在真实的 `.unity` 场景与 `.prefab` 资产上做**增量修改与实机验证**（避免每次用大脚本推倒覆盖全场景，保护开发者在 Scene/Inspector 里的手工调整）。
 >
 > **Codex 生图能力约定**：本机 Codex CLI 已实测支持通过 `imagegen` 技能调用真实 AI 生图 API（`gpt-image-2`，并支持纯色抠图脚本 `remove_chroma_key.py` 及 `gpt-image-1.5` 原生透明背景）。主控 AI 派发美术生图任务时，需为 `codex exec` 附带 `-s workspace-write -c sandbox_workspace_write.network_access=true`，生成原图统一先落盘至 `raw_assets/` 经验收后再导入 `unity/`。
 

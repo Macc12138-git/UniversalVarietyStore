@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bd7a79658800640ee9577657406427d4, type: 3}
+  m_Name: WastelandArtSet
+  m_EditorClassIdentifier: Assembly-CSharp::UniversalVarietyStore.Wasteland.WastelandArtSetSO
+  tableMat: {fileID: 21300000, guid: 882f6dfa0ff26404691b014a72f6a228, type: 3}
+  concreteGrain: {fileID: 21300000, guid: df30a70859a7448348ecd88155501d39, type: 3}
+  hazardStripe: {fileID: 21300000, guid: 4aaac2e369f37490c8baffad51302102, type: 3}
+  workPad: {fileID: 21300000, guid: 194c002bf236147599a3ac9c741df42c, type: 3}
+  progressBack: {fileID: 21300000, guid: 3ab3bd81ba4c64d5db24ec0fbaaf944d, type: 3}
+  progressFill: {fileID: 21300000, guid: dc9e750feeda647b3aa2dc9fd5d0c197, type: 3}
+  cardBody: {fileID: 21300000, guid: 562792b066a25442093f5efc03b2d487, type: 3}
+  cardHeader: {fileID: 21300000, guid: 2c29b45e34e3341fb9d7a314e05f1f91, type: 3}
+  frame: {fileID: 21300000, guid: 8cbb0f26ddbd94ad79dafdfae9e09718, type: 3}
+  reactor: {fileID: 21300000, guid: 32c552541e7c74aff95e67f7ef1c7783, type: 3}
+  mine: {fileID: 21300000, guid: 32bcbe7d0f5fd4f2995bded21a46be10, type: 3}
+  furnace: {fileID: 21300000, guid: ff774dda00a0d4bf8b3325c969dd47f7, type: 3}
+  armory: {fileID: 21300000, guid: 1cad7a9a781a844afa02129c09429eff, type: 3}
+  survivor: {fileID: 21300000, guid: e7649970a0df849f4ab9883e39d1df75, type: 3}
+  scrap: {fileID: 21300000, guid: a9e9741cc6c2c404ca54e58659736ba6, type: 3}
+  plate: {fileID: 21300000, guid: 84492a091b5d94df9926f5f45d28c7e7, type: 3}
+  gear: {fileID: 21300000, guid: bfabc19dc7d3e4727a090af51fedd82f, type: 3}
+  monsterMaterial: {fileID: 21300000, guid: 090c094176b4e4a90ba5a29d23e02ed6, type: 3}
+  raider: {fileID: 21300000, guid: ecf0ba04f22cb4501b2d0b89b2064233, type: 3}
+  armedBadge: {fileID: 21300000, guid: 1cad7a9a781a844afa02129c09429eff, type: 3}
+  portDot: {fileID: 21300000, guid: 4bb136a3356c047a68c62586be003a49, type: 3}
+  wireMaterial: {fileID: 2100000, guid: 940651ba41fce4446bceba899de7808f, type: 2}
+  conveyorBelt: {fileID: 2800000, guid: 0d8fafb1763d549358abdd16070e7741, type: 3}
+  conveyorMaterial: {fileID: 2100000, guid: 7dc11ec41405944308bf27ebcea48c12, type: 2}
+  blueprintBlock: {fileID: 21300000, guid: e7ffde5d68f304e319806bea2432ce90, type: 3}
+  blueprintGrid: {fileID: 21300000, guid: 83068b0fd3d7b49b7bc4fbd9917ebc8b, type: 3}
+  pack: {fileID: 21300000, guid: c70f35708b61f42f79c2a28b7f78ccf4, type: 3}

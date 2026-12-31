@@ -14,6 +14,7 @@ namespace UniversalVarietyStore
         private float squeeze, shake, hop;
         public float HeightZ { get; set; }
         public float SpinDegrees { get; set; }
+        public bool UseUnscaledTime { get; set; }
 
         private void Awake()
         {
@@ -57,7 +58,7 @@ namespace UniversalVarietyStore
         private void LateUpdate()
         {
             if (!visualRoot) return;
-            float delta = Time.deltaTime;
+            float delta = UseUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
             phase += delta * 13 * speed;
             float sway = Mathf.Sin(phase) * speed;
             flip = Mathf.MoveTowards(flip, facing, delta * 14);
